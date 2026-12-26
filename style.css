@@ -1,0 +1,407 @@
+/* =========================================================
+   AAKHRI CHAI - UI
+   Quiet, cold and dark. Bone-white text on near-black, and ONE
+   colour: a dull faded red, like old sindoor / her shawl.
+   ========================================================= */
+:root { --cream: #e2dbcf; --ink: #050404; --ash: #8b847b; --red: #9b2f26; --gold: #9b2f26; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #000; }
+body { font-family: "Baloo 2", system-ui, sans-serif; color: var(--cream); user-select: none; }
+button { font-family: inherit; cursor: pointer; }
+#scene { position: fixed; inset: 0; }
+#scene canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- in-game ---------- */
+#crosshair {
+  position: fixed; left: 50%; top: 50%;
+  width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%; background: rgba(255, 255, 255, .55);
+  box-shadow: 0 0 3px rgba(0, 0, 0, .6);
+  transition: transform .15s, background .15s;
+  pointer-events: none;
+}
+#crosshair.on { transform: scale(1.8); background: #fff; }
+
+#prompt {
+  position: fixed; left: 50%; top: calc(50% + 26px); transform: translateX(-50%);
+  font-size: 17px; font-weight: 700; text-shadow: 0 2px 6px #000;
+  opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap;
+}
+#prompt b {
+  display: inline-block; min-width: 26px; padding: 0 6px; margin-right: 6px;
+  border: 2px solid var(--cream); border-radius: 6px; text-align: center;
+}
+#prompt.show { opacity: 1; }
+#prompt b.mouse { min-width: 0; padding: 0 8px; font-size: 13px; letter-spacing: 1px; border-radius: 10px 10px 12px 12px; }
+
+#hint {
+  position: fixed; top: 26px; left: 50%; transform: translateX(-50%);
+  padding: 6px 18px; border-radius: 3px;
+  background: rgba(0, 0, 0, .6); color: var(--ash); font-size: 15px; letter-spacing: .5px;
+  opacity: 0; transition: opacity .4s; pointer-events: none; white-space: pre;
+}
+#hint.show { opacity: 1; }
+
+/* Raghu's thoughts: a near-black subtitle box. It stays until you press E. */
+#thought { z-index: 2;
+  position: fixed; left: 50%; bottom: 7%; transform: translate(-50%, 8px);
+  min-width: 340px; max-width: 64%;
+  padding: 12px 54px 14px 22px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .86), rgba(6, 4, 4, .78));
+  border-left: 2px solid rgba(155, 47, 38, .8);
+  border-radius: 3px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+  opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none;
+}
+#thought.show { opacity: 1; transform: translate(-50%, 0); }
+#thought .who { display: block; font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--red); margin-bottom: 3px; }
+#thought-text { font-family: "Tiro Devanagari Hindi", "Baloo 2", serif; font-style: italic; font-size: 23px; line-height: 1.35; color: var(--cream); }
+#thought .next {
+  position: absolute; right: 14px; bottom: 10px;
+  font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--ash);
+  opacity: 0; transition: opacity .2s;
+}
+#thought.done .next { opacity: 1; animation: blinkE 1.6s ease-in-out infinite; }
+@keyframes blinkE { 50% { opacity: .25; } }
+
+#thought.npc .who { color: var(--ash); }
+body.cine #thought { bottom: calc(11vh + 18px); }
+
+/* the current task, top-left: what Raghu has to do next */
+#objective {
+  position: fixed; top: 26px; left: 30px; max-width: 380px;
+  padding: 10px 18px 11px 16px; border-left: 2px solid var(--red); border-radius: 3px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .78), rgba(6, 4, 4, .7));
+  opacity: 0; transform: translateX(-8px); transition: opacity .6s, transform .6s; pointer-events: none;
+}
+#objective.show { opacity: .92; transform: none; }
+#obj-text { display: block; font-family: "Tiro Devanagari Hindi", "Baloo 2", serif; font-size: 19px; color: var(--cream); text-shadow: 0 2px 8px rgba(0, 0, 0, .9); }
+#obj-say { display: block; margin-top: 3px; font-family: "Tiro Devanagari Hindi", serif; font-style: italic; font-size: 15px; color: #b8b0a4; text-shadow: 0 2px 6px rgba(0, 0, 0, .9); }
+#obj-say:empty { display: none; }
+#objective.new #obj-text { animation: objIn 1.8s ease-out; }
+@keyframes objIn { 0% { color: #fff; text-shadow: 0 0 14px rgba(155, 47, 38, .9); } 100% { color: var(--cream); } }
+body.cine #objective { opacity: 0; }
+#objective { transform-origin: left center; }
+#objective.intro { opacity: 1; }
+#objective.intro #obj-text { text-shadow: 0 0 18px rgba(0, 0, 0, 1), 0 2px 8px rgba(0, 0, 0, .9); }
+
+/* film bars during conversations and scenes */
+#bars i { position: fixed; left: 0; right: 0; height: 0; background: #000; transition: height .9s ease; pointer-events: none; z-index: 1; }
+#bars .top { top: 0; } #bars .bottom { bottom: 0; }
+body.cine #bars i { height: 11vh; }
+body.cine #crosshair, body.cine #prompt { opacity: 0 !important; }
+
+/* the order card (top-right): who ordered what, and a checklist */
+#order {
+  position: fixed; top: 26px; right: 30px; width: 250px; padding: 12px 16px 12px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .78), rgba(6, 4, 4, .7)); border-left: 2px solid var(--red); border-radius: 3px;
+  opacity: 0; transform: translateX(10px); transition: opacity .4s, transform .4s; pointer-events: none; z-index: 2;
+}
+#order.show { opacity: 1; transform: none; }
+#order .who { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--red); }
+#order .what { font-family: "Tiro Devanagari Hindi", serif; font-size: 18px; margin: 2px 0 8px; }
+#order ul { list-style: none; font-size: 14px; color: var(--ash); }
+#order li { padding: 2px 0; display: flex; gap: 8px; align-items: center; }
+#order li i { display: inline-block; width: 15px; height: 15px; border: 1px solid rgba(139, 132, 123, .6); border-radius: 2px; font-style: normal; font-size: 11px; line-height: 13px; text-align: center; color: var(--cream); }
+#order li.ok { color: var(--cream); }
+#order li.ok i { border-color: var(--red); background: rgba(155, 47, 38, .5); }
+#order .spoons { font-size: 12px; color: var(--ash); margin-top: 6px; opacity: .8; }
+body.cine #order { opacity: 0; }
+
+/* money (top-right corner, under the order card area) */
+#money { position: fixed; bottom: 26px; right: 30px; font-family: "Tiro Devanagari Hindi", serif; font-size: 20px; color: var(--cream);
+  opacity: 0; transition: opacity .6s; pointer-events: none; text-shadow: 0 2px 8px #000; }
+#money.show { opacity: .85; }
+#money .lbl { display: none; }
+#money .plus { position: absolute; right: 0; bottom: 26px; font-size: 16px; color: #d9b56a; animation: plusUp 1.6s ease-out forwards; }
+@keyframes plusUp { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-26px); } }
+
+/* the bank letter */
+#letter { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55);
+  opacity: 0; pointer-events: none; transition: opacity .4s; z-index: 6; }
+#letter.show { opacity: 1; }
+#letter .paper { width: 460px; padding: 28px 32px 22px; background: #ece3cf; color: #2a2118; font-family: "Tiro Devanagari Hindi", serif;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .7); transform: rotate(-1.2deg); position: relative;
+  background-image: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .5), transparent 60%), radial-gradient(ellipse at 80% 90%, rgba(120, 90, 50, .18), transparent 60%); }
+#letter .bank { font-size: 12px; letter-spacing: 2px; color: #5a4a3a; border-bottom: 1px solid #b9a98e; padding-bottom: 8px; }
+#letter .ttl { font-size: 18px; margin: 14px 0 10px; color: #7a1f1a; letter-spacing: 1px; }
+#letter p { font-size: 16px; line-height: 1.5; margin-bottom: 8px; }
+#letter .sign { text-align: right; font-style: italic; margin-top: 16px; font-size: 14px; color: #5a4a3a; }
+#letter .bare { position: relative; padding: 20px 40px 26px; color: #d8cfbf; font-family: "Tiro Devanagari Hindi", serif; }
+#letter .bare .cap { color: #d8cfbf; text-shadow: 0 2px 8px #000; font-style: italic; }
+#letter .bare .close { color: #c9a24a; right: 0; bottom: 0; }
+#letter:has(.bare) { background: radial-gradient(ellipse at center, rgba(20, 14, 8, .45), rgba(0, 0, 0, .85) 70%); }
+#letter .coins { display: flex; gap: 26px; justify-content: center; margin: 10px 0 18px; }
+#letter .coin { width: 120px; height: 120px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #d8d4c8, #8e8a80 60%, #5e5a52); box-shadow: inset 0 0 0 6px rgba(70,66,58,.6), inset 0 0 18px rgba(0,0,0,.5), 0 8px 18px rgba(0,0,0,.4);
+  color: #3a3630; text-shadow: 0 1px 0 rgba(255,255,255,.35); transform: rotate(-8deg); }
+#letter .coin.c2 { transform: rotate(14deg); filter: brightness(.9) sepia(.2); }
+#letter .coin b { font-size: 34px; font-family: "Tiro Devanagari Hindi", serif; }
+#letter .coin i { font-style: normal; font-size: 18px; letter-spacing: 2px; margin-top: 2px; }
+#letter .cap { text-align: center; font-size: 17px; }
+#letter .close { position: absolute; right: 14px; bottom: 10px; font-size: 12px; color: #7a1f1a; animation: blinkE 1.6s infinite; }
+
+/* chapter title card */
+#chapter { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s; z-index: 8; }
+#chapter.show { opacity: 1; }
+#chapter .small { font-size: 12px; letter-spacing: 6px; text-transform: uppercase; color: var(--red); }
+#chapter .big { font-family: "Tiro Devanagari Hindi", serif; font-size: 52px; letter-spacing: 6px; color: var(--cream); animation: titleFlicker 5s infinite; }
+
+#fade { position: fixed; inset: 0; background: #000; pointer-events: none; transition: opacity 2.2s; }
+#fade.out { opacity: 0; }
+#fade.quick { transition: opacity .35s; }
+#fade.out.blink { opacity: .92; transition: opacity .12s; }
+/* waking up: the world starts blurry and comes into focus */
+/* waking up: dark edges that slowly clear (a fading overlay is cheap; a CSS blur on the 3D canvas made it lag) */
+#wakeShade { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 3.5s ease-out;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .25) 30%, rgba(0, 0, 0, .9) 100%); }
+#wakeShade.on { opacity: 1; transition: none; }
+
+/* ---------- full screens ---------- */
+.screen {
+  position: fixed; inset: 0; z-index: 10; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: radial-gradient(ellipse at center, rgba(10, 8, 7, .80), rgba(0, 0, 0, .97));
+  text-align: center;
+}
+.screen.hidden { display: none; }
+.screen > * { position: relative; z-index: 2; }
+
+/* film grain: a noise picture that jumps around every few frames */
+.grain {
+  position: absolute !important; inset: -50%; z-index: 1 !important; pointer-events: none; opacity: .09;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain .5s steps(4) infinite;
+}
+@keyframes grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-6%, 4%); } 50% { transform: translate(5%, -7%); } 75% { transform: translate(-3%, 8%); } }
+
+/* fog: big soft blurry clouds drifting slowly across */
+.fog {
+  position: absolute !important; z-index: 1 !important; left: -30%; width: 160%; height: 45%; bottom: -8%;
+  pointer-events: none; filter: blur(40px); opacity: .22;
+  background: radial-gradient(ellipse 30% 50% at 20% 60%, #6d6a66, transparent 70%),
+              radial-gradient(ellipse 25% 45% at 55% 50%, #5a5754, transparent 70%),
+              radial-gradient(ellipse 30% 50% at 85% 65%, #6d6a66, transparent 70%);
+  animation: fog 38s linear infinite alternate;
+}
+.fog.two { bottom: 20%; height: 35%; opacity: .1; animation-duration: 55s; animation-direction: alternate-reverse; }
+@keyframes fog { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+
+/* one far-away lantern glow at the bottom, flickering */
+.glow {
+  position: absolute !important; z-index: 1 !important; left: 50%; bottom: -260px; width: 700px; height: 500px; margin-left: -350px;
+  pointer-events: none; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(150, 60, 30, .28), transparent 65%);
+  animation: flicker 4s infinite;
+}
+
+#loading { background: #000; }
+.kulhad { position: relative; width: 70px; height: 90px; opacity: .8; }
+.kulhad .cup {
+  position: absolute; bottom: 0; left: 8px; width: 54px; height: 50px;
+  background: linear-gradient(90deg, #2a1610, #4a2618 45%, #22120c);
+  clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
+  border-radius: 4px;
+}
+.kulhad .cup::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 7px; background: #120806; border-radius: 50%; }
+.kulhad i {
+  position: absolute; bottom: 48px; width: 6px; height: 26px; border-radius: 6px;
+  background: rgba(220, 215, 205, .22); filter: blur(2px);
+  animation: steam 2.6s ease-in-out infinite;
+}
+.kulhad i:nth-child(1) { left: 22px; }
+.kulhad i:nth-child(2) { left: 33px; animation-delay: .8s; }
+.kulhad i:nth-child(3) { left: 44px; animation-delay: 1.6s; }
+@keyframes steam { 0% { transform: translateY(8px) scaleY(.6); opacity: 0; } 40% { opacity: .9; } 100% { transform: translateY(-26px) scaleY(1.3) translateX(4px); opacity: 0; } }
+
+.bar { width: 220px; height: 2px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+#load-fill { height: 100%; width: 0; background: var(--red); transition: width .3s; }
+#load-label { font-size: 13px; color: var(--ash); letter-spacing: 2px; }
+
+/* title (the pause screen uses the same look) */
+#title, #pause { gap: 10px; }
+#title { background: #000; }
+#pause { background: radial-gradient(ellipse at center, rgba(0, 0, 0, .78), rgba(0, 0, 0, .95)); }
+.screen .hindi { font-family: "Tiro Devanagari Hindi", serif; font-size: 22px; color: var(--red); opacity: .85; animation: titleFlicker 6.5s infinite 1.3s; }
+.screen h1 {
+  font-family: "Tiro Devanagari Hindi", serif; font-size: 76px; font-weight: 400; letter-spacing: 10px;
+  color: var(--cream);
+  animation: titleFlicker 5s infinite;
+}
+#pause h1 { font-size: 54px; }
+/* a dying bulb: mostly on, then it stutters off and on, sometimes twice */
+@keyframes titleFlicker {
+  0%, 100% { opacity: 1; text-shadow: 0 0 22px rgba(226, 219, 207, .28); }
+  38% { opacity: 1; text-shadow: 0 0 22px rgba(226, 219, 207, .28); }
+  39% { opacity: .08; text-shadow: none; }
+  40% { opacity: 1; }
+  41.5% { opacity: .2; text-shadow: none; }
+  42.5% { opacity: .95; text-shadow: 0 0 30px rgba(226, 219, 207, .4); }
+  70% { opacity: 1; }
+  71% { opacity: .05; text-shadow: none; }
+  72.5% { opacity: .05; }
+  73% { opacity: .7; }
+  73.6% { opacity: .15; }
+  74.5% { opacity: 1; text-shadow: 0 0 34px rgba(226, 219, 207, .45); }
+}
+.screen .line { width: 90px; height: 1px; background: var(--red); opacity: .7; margin: 4px 0 2px; }
+.screen .tag { font-family: "Tiro Devanagari Hindi", serif; font-style: italic; font-size: 18px; color: var(--ash); letter-spacing: 1px; }
+#title button, #pause button {
+  margin-top: 10px; padding: 10px 26px; font-size: 16px; font-weight: 500;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: var(--cream); background: transparent;
+  border: 1px solid rgba(226, 219, 207, .35); border-radius: 2px;
+  transition: color .3s, border-color .3s, background .3s;
+}
+#title button:hover, #pause button:hover { color: #fff; border-color: var(--red); background: rgba(155, 47, 38, .18); }
+#title #start-btn { margin-top: 18px; }
+.langs { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.lang-lbl { font-size: 11px; letter-spacing: 3px; color: var(--ash); text-transform: uppercase; }
+#title .lang { margin: 6px 5px 0; padding: 6px 18px; font-size: 15px; letter-spacing: 1px; text-transform: none; color: var(--ash); border-color: rgba(139, 132, 123, .3); }
+#title .lang.on { color: var(--cream); border-color: var(--red); background: rgba(155, 47, 38, .22); }
+#pause .opts { display: flex; flex-wrap: wrap; gap: 0 10px; justify-content: center; max-width: 560px; margin-top: 6px; }
+#pause button.secondary { font-size: 13px; padding: 8px 18px; color: var(--ash); border-color: rgba(139, 132, 123, .3); }
+.glow { animation: flicker 5s infinite; }
+@keyframes flicker { 0%, 100% { opacity: .9; } 8% { opacity: .5; } 10% { opacity: .95; } 39% { opacity: .9; } 39.5% { opacity: .15; } 41% { opacity: .9; } 71% { opacity: .1; } 74.5% { opacity: 1; } }
+.keys { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: var(--ash); margin-top: 26px; }
+.keys i { font-style: normal; }
+.keys b { padding: 1px 7px; border: 1px solid rgba(139, 132, 123, .45); border-radius: 2px; margin-right: 5px; font-weight: 500; color: var(--cream); }
+.note { font-size: 12px; color: var(--ash); opacity: .7; letter-spacing: 1px; }
+.credit { position: absolute !important; bottom: 18px; font-size: 12px; color: var(--ash); opacity: .55; letter-spacing: 2px; }
+
+/* a choice in the story: two options, picked with the 1 / 2 keys */
+#choice { position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%); display: none; gap: 18px; z-index: 30; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 90vw; }
+#choice .hint { flex-basis: 100%; margin: 2px 0 0; text-align: center; color: #c9bba8; font-size: 14px; letter-spacing: .5px; }
+#choice.show { display: flex; animation: fadeUp .5s ease both; }
+#choice .opt { background: linear-gradient(180deg, rgba(20, 14, 10, .92), rgba(10, 7, 5, .92)); border: 1px solid rgba(201, 162, 74, .5);
+  color: #e8dcc4; padding: 12px 20px; font-family: "Tiro Devanagari Hindi", serif; font-size: 17px; border-radius: 3px; }
+#choice .opt b { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; text-align: center; margin-right: 10px;
+  border: 1px solid #c9a24a; color: #c9a24a; border-radius: 3px; font-size: 13px; }
+@keyframes fadeUp { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* Babuji's diary: lined paper, his handwriting */
+#letter .paper.diary { width: 520px; background: #e9dfc6 repeating-linear-gradient(180deg, transparent 0 27px, rgba(90, 110, 140, .22) 27px 28px);
+  font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive; color: #2a2230; }
+#letter .diary .ttl { font-family: inherit; color: #4a2a1a; }
+#letter .diary ol { margin: 6px 0 12px 22px; } #letter .diary li { font-size: 15px; line-height: 28px; }
+#letter .coins.many { flex-wrap: wrap; width: 420px; gap: 8px; margin: 0 auto 14px; }
+#letter .coins.many .coin { width: 62px; height: 62px; } #letter .coins.many .coin b { font-size: 17px; } #letter .coins.many .coin i { font-size: 10px; }
+
+/* chapter select on the title screen */
+.chaps { margin-top: 14px; }
+#title .chap { margin: 6px 3px 0; padding: 5px 12px; font-size: 13px; letter-spacing: 1px; text-transform: none; color: var(--ash); border-color: rgba(139, 132, 123, .3); }
+#title .chap.on { color: var(--cream); border-color: var(--red); background: rgba(155, 47, 38, .22); }
+
+/* the 2006 flashback: everything turns old-photo brown (a colour blend over the picture - no costly filter) */
+#sepia { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.5s;
+  background: radial-gradient(ellipse at center, #a07a48 40%, #4a3420 100%); mix-blend-mode: color; }
+body.sepia #sepia { opacity: .9; }
+#flash { position: fixed; inset: 0; pointer-events: none; background: #fff; opacity: 0; transition: opacity .9s ease-out; }
+#flash.on { opacity: 1; transition: none; }
+
+/* ---------- Chapter 5: the instant photo, developing in his hand ---------- */
+.polaroid { background: #f4f1e8; padding: 14px 14px 46px; box-shadow: 0 10px 40px rgba(0,0,0,.6); transform: rotate(-2deg); text-align: center; }
+.polaroid .ph { position: relative; width: 480px; height: 360px; max-width: 70vw; max-height: 52.5vw; background: #111; overflow: hidden; }
+.polaroid .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: develop 7s ease-out both; }
+.polaroid .ph img.her { opacity: 0; animation: herAppears 4s ease-in 6.5s both; }
+.polaroid i { display: block; margin-top: 12px; font-family: "Tiro Devanagari Hindi", serif; color: #3a3226; font-size: 18px; }
+@keyframes develop { 0% { filter: brightness(2.4) contrast(.2) saturate(0) sepia(.3); opacity: .25; } 100% { filter: brightness(1.15) contrast(1.05) saturate(.75) sepia(.2); opacity: 1; } }
+@keyframes herAppears { 0% { opacity: 0; } 100% { opacity: 1; filter: brightness(1.15) contrast(1.05) saturate(.75) sepia(.2); } }
+
+/* ---------- "Mujhe bhi chai pilao" ---------- */
+.kicon { display: inline-block; vertical-align: -5px; margin-right: 6px; color: #f4dcb0; }
+.kicon .st { animation: steam 2s ease-in-out infinite; }
+@keyframes steam { 0%, 100% { transform: translateY(0); opacity: .25; } 50% { transform: translateY(-1.5px); opacity: .8; } }
+.support-btn { display: inline-flex; align-items: center; gap: 2px; padding: 9px 20px 9px 14px; font-size: 15px; letter-spacing: .5px; text-transform: none;
+  color: #f4dcb0; background: linear-gradient(180deg, rgba(155, 47, 38, .5), rgba(90, 30, 20, .55)); border: 1px solid rgba(232, 170, 110, .55); border-radius: 22px; }
+.support-btn:hover { background: linear-gradient(180deg, rgba(185, 60, 45, .7), rgba(110, 36, 24, .7)); color: #fff; }
+#title-support { position: absolute; right: 26px; bottom: 22px; z-index: 3; }
+#support { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(4, 3, 3, .82); }
+#support.show { display: flex; }
+.sup-box { position: relative; max-width: 920px; width: 92vw; padding: 26px 28px 20px; background: linear-gradient(180deg, #1a1210, #0e0a09); border: 1px solid rgba(155, 47, 38, .6); border-radius: 10px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .7); }
+.sup-box h2 { font-family: "Tiro Devanagari Hindi", serif; font-size: 32px; color: var(--cream); margin: 0; }
+.sup-sub { color: var(--ash); margin: 6px 0 16px; font-size: 15px; }
+.sup-close { position: absolute; top: 8px; right: 12px; border: none !important; background: none !important; color: var(--ash); font-size: 28px; padding: 2px 8px; }
+.tiers { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.tier { flex: 1 1 180px; max-width: 200px; padding: 14px 10px 12px; border-radius: 8px; background: rgba(255, 240, 210, .04); border: 1px solid rgba(232, 170, 110, .25);
+  color: #f0d8ae; display: flex; flex-direction: column; align-items: center; gap: 3px; text-transform: none; letter-spacing: 0; font-size: 15px; cursor: pointer; transition: transform .15s, border-color .15s, background .15s; }
+.tier:hover { transform: translateY(-2px); border-color: rgba(232, 170, 110, .6); }
+.tier.on { border-color: #f2b45e; background: rgba(155, 47, 38, .22); box-shadow: 0 0 18px rgba(242, 180, 94, .2); }
+.tier .cups { min-height: 30px; } .tier .cups .kicon { margin: 0 1px; }
+.tier b { font-size: 17px; color: var(--cream); }
+.tier .amt { font-size: 24px; font-weight: 700; color: #f2b45e; line-height: 1.15; }
+.tier.t3 .amt { font-size: 16px; padding: 5px 0 3px; }
+.tier i { font-size: 12.5px; color: var(--ash); font-style: normal; }
+.sup-pay { display: flex; justify-content: center; align-items: center; gap: 26px; margin-top: 18px; min-height: 10px; }
+.sup-pay:empty { margin-top: 6px; }
+.sup-pay .qr { width: 190px; height: 190px; background: #fff; padding: 7px; border-radius: 8px; animation: fadeIn .4s ease both; }
+.sup-pay .qr svg { width: 100%; height: 100%; display: block; }
+.pay-side { text-align: left; color: #f0d8ae; max-width: 320px; }
+.pay-side b { display: block; font-size: 20px; color: var(--cream); } .pay-side .amt { font-size: 30px; font-weight: 700; color: #f2b45e; }
+.pay-side p { color: var(--ash); font-size: 14px; margin: 6px 0; }
+.pay-side .pay { font-size: 13px; color: #f2b45e; text-decoration: none; border-bottom: 1px dashed rgba(242, 180, 94, .5); }
+.sup-upi b { color: var(--cream); user-select: text; }
+.custom { display: flex; align-items: center; gap: 10px; color: #f0d8ae; }
+.custom input { width: 110px; padding: 8px 10px; font-size: 18px; border-radius: 6px; border: 1px solid rgba(232, 170, 110, .5); background: #120c0a; color: var(--cream); user-select: text; }
+.custom .go { padding: 8px 16px; font-size: 14px; text-transform: none; letter-spacing: 0; }
+.sup-thanks { margin: 14px 0 0; color: #f2b45e; font-family: "Tiro Devanagari Hindi", serif; font-style: italic; }
+
+/* ---------- the endings screen ---------- */
+#endings { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #1a0f0c 0%, #050404 75%); }
+#endings.show { display: flex; animation: fadeIn 1.6s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.end-box { position: relative; text-align: center; max-width: 760px; padding: 20px; }
+.end-box .hindi { letter-spacing: 6px; color: var(--red); text-transform: uppercase; font-size: 13px; margin: 0; }
+.end-box h2 { font-family: "Tiro Devanagari Hindi", serif; font-size: 40px; color: var(--cream); margin: 8px 0 26px; font-weight: 400; }
+.ends { display: flex; gap: 14px; justify-content: center; }
+.end { width: 190px; padding: 18px 10px; border: 1px solid rgba(139, 132, 123, .25); border-radius: 6px; color: #4a4440; }
+.end span { display: block; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; }
+.end b { display: block; font-family: "Tiro Devanagari Hindi", serif; font-size: 24px; margin-top: 6px; }
+.end.got { color: var(--cream); border-color: rgba(232, 170, 110, .45); background: rgba(255, 230, 190, .03); }
+.end.now { border-color: var(--red); box-shadow: 0 0 22px rgba(155, 47, 38, .45); }
+.end-hint { color: var(--ash); margin: 22px 0 18px; font-size: 15px; }
+.end-btns { display: flex; gap: 14px; justify-content: center; align-items: center; }
+.end-btns .replay { padding: 10px 26px; font-size: 16px; }
+#title .support-btn, #endings .support-btn { text-transform: none; letter-spacing: .5px; font-size: 15px; padding: 9px 20px 9px 14px; border-radius: 22px; margin: 0;
+  color: #f4dcb0; background: linear-gradient(180deg, rgba(155, 47, 38, .5), rgba(90, 30, 20, .55)); border: 1px solid rgba(232, 170, 110, .55); }
+#title .support-btn:hover, #endings .support-btn:hover { background: linear-gradient(180deg, rgba(185, 60, 45, .7), rgba(110, 36, 24, .7)); color: #fff; }
+#endings .replay { padding: 10px 26px; font-size: 16px; color: var(--cream); background: transparent; border: 1px solid var(--cream); border-radius: 4px; letter-spacing: 1px; }
+#endings .replay:hover { background: rgba(226, 219, 207, .1); }
+body.paused #choice { visibility: hidden; }
+
+/* ---------- end credits ---------- */
+#credits { position: fixed; inset: 0; z-index: 55; display: none; background: #050404; overflow: hidden; cursor: default; }
+#credits.show { display: block; animation: fadeIn 2s ease both; }
+.cr-roll { position: absolute; left: 0; right: 0; top: 100%; text-align: center; animation: roll 62s linear 1s forwards; }
+@keyframes roll { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 100vh)); } }
+.cr-roll h1 { font-family: "Tiro Devanagari Hindi", serif; font-weight: 400; font-size: 64px; letter-spacing: 8px; color: var(--cream); margin: 0; text-shadow: 0 0 30px rgba(242, 180, 94, .25); }
+.cr-tag { font-family: "Tiro Devanagari Hindi", serif; font-style: italic; color: var(--ash); font-size: 20px; margin: 8px 0 0; }
+.cr-roll h3 { font-size: 12px; letter-spacing: 5px; text-transform: uppercase; color: var(--red); margin: 0 0 14px; font-weight: 600; }
+.cr-roll p { color: var(--cream); font-size: 17px; margin: 6px 0; }
+.cr-name { font-family: "Tiro Devanagari Hindi", serif; font-size: 30px !important; }
+.cr-role { display: flex; justify-content: center; gap: 22px; margin: 9px 0; font-size: 17px; }
+.cr-role span { width: 260px; text-align: right; color: var(--cream); }
+.cr-role b { width: 300px; text-align: left; color: var(--ash); font-weight: 400; font-style: italic; }
+.cr-gap { height: 90px; }
+.cr-ded { font-family: "Tiro Devanagari Hindi", serif; font-style: italic; font-size: 24px !important; color: #f2b45e !important; line-height: 1.5; }
+.cr-lantern { position: absolute; left: 50%; bottom: -60px; width: 520px; height: 260px; transform: translateX(-50%);
+  background: radial-gradient(ellipse at center bottom, rgba(242, 160, 70, .28), rgba(242, 160, 70, 0) 65%); pointer-events: none; }
+.cr-flame { position: absolute; left: 50%; bottom: 74px; width: 10px; height: 18px; margin-left: -5px; border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(ellipse at center 70%, #fff4d6, #f2b45e 55%, rgba(242, 120, 40, 0) 75%); animation: flick 0.18s ease-in-out infinite alternate; }
+@keyframes flick { from { transform: scaleY(1) translateX(0); opacity: .9; } to { transform: scaleY(1.12) translateX(.6px); opacity: 1; } }
+.cr-skip { position: absolute; right: 24px; bottom: 18px; margin: 0; text-align: right; color: #8a7f74; font-size: 12px; letter-spacing: 1.5px; line-height: 1.7; transition: color .3s; }
+.cr-skip span { display: block; }
+.cr-skip.fast { color: #f2b45e; }
+#ctrlhint { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 8; padding: 7px 16px; border-radius: 4px;
+  background: rgba(0, 0, 0, .55); color: var(--ash); font-size: 15px; letter-spacing: .3px; opacity: 0; transition: opacity .6s; pointer-events: none; }
+#ctrlhint.show { opacity: 1; }
+#ctrlhint b { color: var(--cream); border: 1px solid rgba(226, 219, 207, .5); border-radius: 3px; padding: 0 6px; margin: 0 2px; font-weight: 600; }
+#title .chap.off { opacity: .35; cursor: default; }
+.chap-note { margin: 10px auto 0; max-width: 420px; font-family: "Tiro Devanagari Hindi", serif; font-style: italic; font-size: 15px; color: var(--ash); line-height: 1.4; }
+.end-hint b { color: var(--cream); font-weight: 600; }
+
+/* the logo (assets/logo.png): a lantern, and the name with a red shawl stroke */
+.screen h1 .logo { display: block; width: 460px; max-width: 70vw; height: auto; margin: 0 auto; filter: drop-shadow(0 0 24px rgba(242, 160, 70, .18)); }
+#pause h1 .logo { width: 360px; }
+.cr-roll h1 .logo { display: block; width: 520px; height: auto; margin: 0 auto; }
+.load-logo { display: block; width: 300px; height: auto; margin: 0 auto 26px; opacity: .92; }

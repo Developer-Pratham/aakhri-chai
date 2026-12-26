@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aakhri Chai - a slow, creepy story game about a roadside chai stall and a village secret.">
+  <title>Aakhri Chai</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- On a phone: the game needs a keyboard and a mouse, so instead of loading it (7 MB of 3D) we show this page.
+       The check runs first; on a phone the game's files are never asked for, so nothing of the game is downloaded.
+       (add ?pc=1 to the address to load the game anyway) -->
+  <div id="phone" style="display:none">
+    <div class="ph-bg"><div class="grain"></div><div class="fog"></div><div class="fog two"></div><div class="glow"></div></div>
+    <div class="ph-in">
+      <p class="ph-hindi">Ek gaon ki kahaani</p>
+      <img class="ph-logo" src="assets/logo.png" alt="Aakhri Chai">
+      <div class="ph-line"></div>
+      <p class="ph-tag">Sadak kinare ek chai ka thela. Har raat... ek hi grahak.<span>A roadside chai stall. Every night... the same one customer.</span></p>
+      <div class="ph-shots">
+        <figure><img src="assets/phone/sheesha.jpg" alt="" loading="lazy"><figcaption>Sheesha mein... koi aur bhi hai.</figcaption></figure>
+        <figure><img src="assets/phone/khidki.jpg" alt="" loading="lazy"><figcaption>Khidki pe... haath.</figcaption></figure>
+        <figure><img class="old" src="assets/phone/2006.jpg" alt="" loading="lazy"><figcaption>2006. Barsaat ki ek raat.</figcaption></figure>
+        <figure><img src="assets/phone/jungle.jpg" alt="" loading="lazy"><figcaption>Jungle mein... uska sach.</figcaption></figure>
+      </div>
+      <p class="ph-dots">&larr; &nbsp; swipe &nbsp; &rarr;</p>
+      <div class="ph-box">
+        <span class="ph-who">Sirf PC pe</span>
+        <p class="ph-say">Thela sirf laptop ya computer pe khulta hai. Wahan aao... woh intezaar kar rahi hai.</p>
+        <p class="ph-en">The stall only opens on a laptop or computer. Come there... she's waiting.</p>
+        <div class="ph-btns"><button id="ph-copy">Link copy karo</button><button id="ph-share" style="display:none">Share karo</button></div>
+        <p id="ph-done" class="ph-done"></p>
+      </div>
+      <p class="ph-by">Pratham</p>
+    </div>
+  </div>
+  <style>
+    #phone { position: fixed; inset: 0; z-index: 9999; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #000; color: var(--cream, #e2dbcf);
+      font-family: "Baloo 2", system-ui, sans-serif; text-align: center; user-select: none; }
+    #phone .ph-bg { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(10, 8, 7, .8), rgba(0, 0, 0, .97)); }
+    #phone .ph-bg .glow { width: 520px; margin-left: -260px; }
+    #phone .ph-in { position: relative; z-index: 2; max-width: 520px; margin: 0 auto; padding: 46px 22px 44px; }
+    #phone .ph-hindi { margin: 0 0 6px; font-family: "Tiro Devanagari Hindi", serif; font-size: 20px; color: var(--red, #9b2f26); opacity: .85; animation: titleFlicker 6.5s infinite 1.3s; }
+    #phone .ph-logo { width: 84%; max-width: 360px; animation: titleFlicker 5s infinite; filter: drop-shadow(0 0 24px rgba(242, 160, 70, .16)); }
+    #phone .ph-line { width: 90px; height: 1px; margin: 14px auto 12px; background: var(--red, #9b2f26); opacity: .7; }
+    #phone .ph-tag { margin: 0 0 30px; font-family: "Tiro Devanagari Hindi", serif; font-style: italic; font-size: 17px; line-height: 1.45; color: var(--ash, #8b847b); letter-spacing: .5px; }
+    #phone .ph-tag span, #phone .ph-en { display: block; margin-top: 6px; font-family: "Baloo 2", sans-serif; font-style: normal; font-size: 12px; letter-spacing: 1px; color: #5f5a54; }
+    #phone .ph-shots { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -22px; padding: 0 22px 4px; scrollbar-width: none; }
+    #phone .ph-shots::-webkit-scrollbar { display: none; }
+    #phone figure { position: relative; flex: 0 0 86%; margin: 0; scroll-snap-align: center; }
+    #phone figure img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000; border: 1px solid rgba(226, 219, 207, .12); border-radius: 2px; filter: contrast(1.05) brightness(.95); }
+    #phone figure::after { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 9; pointer-events: none; box-shadow: inset 0 0 50px 12px rgba(0, 0, 0, .75); }
+    #phone figure img.old { filter: sepia(.8) contrast(1.05) brightness(.9); }
+    #phone figcaption { margin-top: 10px; font-family: "Tiro Devanagari Hindi", serif; font-style: italic; font-size: 15px; color: #b8b0a4; }
+    #phone .ph-dots { margin: 10px 0 34px; font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: #4f4a45; }
+    #phone .ph-box { text-align: left; padding: 14px 18px 18px 16px; background: linear-gradient(180deg, rgba(0, 0, 0, .78), rgba(6, 4, 4, .7)); border-left: 2px solid var(--red, #9b2f26); border-radius: 3px; }
+    #phone .ph-who { display: block; font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--red, #9b2f26); margin-bottom: 4px; }
+    #phone .ph-say { margin: 0; font-family: "Tiro Devanagari Hindi", serif; font-style: italic; font-size: 19px; line-height: 1.4; color: var(--cream, #e2dbcf); }
+    #phone .ph-en { margin: 6px 0 0; }
+    #phone .ph-btns { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+    #phone button { font: inherit; padding: 10px 20px; font-size: 14px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--cream, #e2dbcf); background: transparent; border: 1px solid rgba(226, 219, 207, .35); border-radius: 2px; -webkit-tap-highlight-color: transparent;
+      transition: color .3s, border-color .3s, background .3s; }
+    #phone button:active, #phone button.on { color: #fff; border-color: var(--red, #9b2f26); background: rgba(155, 47, 38, .25); }
+    #phone .ph-done { margin: 12px 0 0; font-family: "Tiro Devanagari Hindi", serif; font-style: italic; font-size: 14px; color: #b8b0a4; word-break: break-all; }
+    #phone .ph-done:empty { display: none; }
+    #phone .ph-by { margin-top: 34px; font-size: 11px; letter-spacing: 6px; text-transform: uppercase; color: #4f4a45; }
+  </style>
+  <script>
+    (function () {
+      var ua = navigator.userAgent, q = location.search;
+      var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
+      var phone = (/Android|iPhone|iPod|Mobile/i.test(ua) || coarse) && !/[?&]pc=1/.test(q);
+      if (!phone) return;
+      document.getElementById("phone").style.display = "block";
+      document.documentElement.style.overflow = "auto";
+      var link = location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href;
+      var done = function (t) { document.getElementById("ph-done").textContent = t; };
+      document.getElementById("ph-copy").onclick = function () {
+        var ok = function () { done("Link copy ho gaya. Ab laptop pe kholo... raat ko."); document.getElementById("ph-copy").classList.add("on"); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, function () { done(link); });
+        else { var t = document.createElement("textarea"); t.value = link; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (e) { done(link); } t.remove(); }
+      };
+      if (navigator.share) {
+        var s = document.getElementById("ph-share"); s.style.display = "inline-block";
+        s.onclick = function () { navigator.share({ title: "Aakhri Chai", text: "Aakhri Chai - ek village horror game (PC pe khelo)", url: link }).catch(function () {}); };
+      }
+      window.AC_PHONE = true;                       // (the game's files below are then never asked for)
+    })();
+  </script>
+  <div id="scene"></div>
+
+  <!-- in-game UI -->
+  <div id="crosshair"></div>
+  <div id="prompt"></div>
+  <div id="hint"></div>
+  <div id="objective"><span id="obj-text"></span><span id="obj-say"></span></div>
+  <div id="bars"><i class="top"></i><i class="bottom"></i></div>
+  <div id="thought"><span class="who"></span><span id="thought-text"></span><span class="next">E ▸</span></div>
+  <div id="order"></div>
+  <div id="money"><span class="lbl">₹</span><span id="money-v">₹0</span></div>
+  <div id="wakeShade"></div>
+  <div id="sepia"></div>
+  <div id="flash"></div>
+  <div id="letter"></div>
+  <div id="choice"></div>
+  <div id="chapter"><div class="small"></div><div class="big"></div></div>
+  <div id="fade"></div>
+
+  <!-- loading: a kulhad of chai with steam -->
+  <div id="loading" class="screen">
+    <div class="grain"></div>
+    <img class="logo load-logo" src="assets/logo.png" alt="Aakhri Chai">
+    <div class="kulhad"><i></i><i></i><i></i><div class="cup"></div></div>
+    <div class="bar"><div id="load-fill"></div></div>
+    <div id="load-label">…</div>
+  </div>
+
+  <!-- title -->
+  <div id="title" class="screen hidden">
+    <div class="grain"></div><div class="fog"></div><div class="fog two"></div><div class="glow"></div>
+    <p class="hindi" data-hi="Ek gaon ki kahaani" data-en="A village story">Ek gaon ki kahaani</p>
+    <h1><img class="logo" src="assets/logo.png" alt="Aakhri Chai"></h1>
+    <p class="tag" data-hi="Har raat ek chai. Bees saal se." data-en="One chai every night. For twenty years.">Har raat ek chai. Bees saal se.</p>
+    <!-- choose the language before starting -->
+    <div class="langs">
+      <span class="lang-lbl" data-hi="Bhasha chuno" data-en="Choose language">Bhasha chuno</span>
+      <div><button class="lang" data-lang="hi">Hindi</button><button class="lang" data-lang="en">English</button></div>
+    </div>
+    <!-- where to start: the beginning, or straight into a chapter -->
+    <div class="langs chaps">
+      <span class="lang-lbl" data-hi="Kahan se khelein?" data-en="Play from">Kahan se khelein?</span>
+      <div id="chap-btns"></div>
+    </div>
+    <button id="start-btn" data-hi="Shuru karo" data-en="Start">Shuru karo</button>
+    <div class="keys">
+      <span><b>W A S D</b> <i data-hi="chalo" data-en="move">chalo</i></span>
+      <span><b>Mouse</b> <i data-hi="dekho" data-en="look">dekho</i></span>
+      <span><b>E</b> <i data-hi="use karo" data-en="use">use karo</i></span>
+      <span><b>Esc</b> <i data-hi="ruko" data-en="pause">ruko</i></span>
+    </div>
+    <p class="note" data-hi="Headphones ke saath khelein. Sirf PC ke liye." data-en="Play with headphones. PC only.">Headphones ke saath khelein. Sirf PC ke liye.</p>
+    <p class="credit">Made by Pratham</p>
+    <div id="title-support"></div>
+  </div>
+
+  <!-- pause: looks like the title screen -->
+  <div id="pause" class="screen hidden">
+    <div class="grain"></div><div class="fog"></div><div class="glow"></div>
+    <p class="hindi" data-hi="Ek gaon ki kahaani" data-en="A village story">Ek gaon ki kahaani</p>
+    <h1><img class="logo" src="assets/logo.png" alt="Aakhri Chai"></h1>
+    <p class="tag" data-hi="Ruko zara..." data-en="Paused...">Ruko zara...</p>
+    <button id="resume-btn" data-hi="Wapas chalo" data-en="Resume">Wapas chalo</button>
+    <div class="opts">
+      <button id="lang-btn" class="secondary"></button>
+      <button id="quality-btn" class="secondary"></button>
+      <button id="sound-btn" class="secondary"></button>
+      <button id="fs-btn" class="secondary"></button>
+    </div>
+  </div>
+
+  <script>
+    // Notes any game file that fails to load (blocked, or read too early), so the game can retry once.
+    window.acMissing = [];
+    addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "SCRIPT") acMissing.push(t.getAttribute("src")); }, true);
+  </script>
+  <script>
+    // the game's files, in this order. Asked for from here (not as <script src> tags) so that a phone never downloads them.
+    window.AC_FILES = [
+      "lib/three.min.js",
+      "js/lang.js",
+      "js/assets.js",
+      "js/helpers.js",
+      "js/people.js",
+      "js/ghost.js",
+      "js/film.js",
+      "js/sound.js",
+      "js/world.js",
+      "js/player.js",
+      "js/cow.js",
+      "js/story.js",
+      "js/chai.js",
+      "js/raahgir.js",
+      "js/chapter0.js",
+      "js/chapter1.js",
+      "js/chapter2.js",
+      "js/chapter3.js",
+      "js/chapter4.js",
+      "js/jeep.js",
+      "js/horror.js",
+      "js/chapter5.js",
+      "lib/qrcode.js",
+      "js/chaipilao.js",
+      "js/main.js"
+    ];
+    if (!window.AC_PHONE) AC_FILES.forEach(function (f) { var el = document.createElement("script"); el.src = f; el.async = false; document.body.appendChild(el); });
+  </script>
+</body>
+</html>

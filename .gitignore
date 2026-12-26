@@ -1,0 +1,10 @@
+# test copies, zips and system files
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+__pycache__/
+*.pyc
+characters-data.js
