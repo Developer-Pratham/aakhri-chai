@@ -476,8 +476,37 @@ const Game = {
   save() { try { localStorage.setItem(this.saveKey(), JSON.stringify(this.settings)); } catch (e) {} },
 };
 
-Game.boot().then(() => { try { sessionStorage.removeItem("acRetry"); } catch (e) {} }).catch((e) => {
+// Can this browser draw 3D at all? (If "graphics acceleration" is off, it can't, and refreshing the page wouldn't help.)
+function can3D() {
+  try {
+    const c = document.createElement("canvas"), gl = c.getContext("webgl2") || c.getContext("webgl");
+    if (!gl) return false;
+    const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext();      // (only a check: give it back)
+    return true;
+  } catch (e) { return false; }
+}
+// ...then say exactly what to switch on, for the browser he's in
+function no3DPage() {
+  const ua = navigator.userAgent, ff = /Firefox\//.test(ua), edge = /Edg\//.test(ua), url = edge ? "edge://settings/system" : "chrome://settings/system";
+  const name = ff ? "Firefox" : edge ? "Edge" : "Chrome";
+  const steps = ff ? [
+    ["Firefox ki <b>Settings → General → Performance</b> kholo.", "Open Firefox <b>Settings → General → Performance</b>."],
+    ["<b>“Use recommended performance settings”</b> ON karo.", "Turn ON <b>“Use recommended performance settings”</b>."],
+    ["Firefox band karke dobara kholo, phir ye page kholo.", "Close Firefox, open it again, then come back to this page."],
+  ] : [
+    [`Naya tab kholo aur ye address likho: <code>${url}</code>`, `Open a new tab and go to: <code>${url}</code>`],
+    ["<b>“Use graphics acceleration when available”</b> ON karo.", "Turn ON <b>“Use graphics acceleration when available”</b>."],
+    [`<b>Relaunch</b> dabao, phir ye page dobara kholo.`, `Click <b>Relaunch</b>, then open this page again.`],
+  ];
+  const el = $("loading"); el.classList.add("no3d");
+  el.insertAdjacentHTML("beforeend", `<div class="no3d-box"><h2>${name} mein 3D band hai</h2><p class="en">3D graphics are turned off in ${name}</p>
+    <ol>${steps.map(([h, e]) => `<li>${h}<span class="en">${e}</span></li>`).join("")}</ol>
+    <p>Phir bhi na chale? Doosra browser ya doosra PC try karo.<span class="en">Still not working? Try another browser or another PC.</span></p></div>`);
+}
+
+(can3D() ? Game.boot() : Promise.reject(new Error("WebGL is off"))).then(() => { try { sessionStorage.removeItem("acRetry"); } catch (e) {} }).catch((e) => {
   console.error(e);
+  if (/webgl/i.test(e.message || "")) { no3DPage(); return; }
   const missing = (window.acMissing || []).filter(Boolean);
   let tried = false; try { tried = sessionStorage.getItem("acRetry") === "1"; } catch (er) {}
   // A file that didn't load the first time usually loads on a second try: reload once by itself.
