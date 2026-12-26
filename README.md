@@ -7,7 +7,7 @@
 <p align="center"><b>Every night, the same customer comes to his chai stall.</b><br>
 A first-person horror story set in a small Indian village. Free, in your browser.</p>
 
-<p align="center"><b>▶ Play link coming very soon</b><br>
+<p align="center"><b><a href="https://aakhri-chai.pages.dev/">▶ Play the game</a></b><br>
 PC only (keyboard + mouse) · Headphones on · Lights off</p>
 
 ---
